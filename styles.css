@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Editorial Wedding Invitation — Zeeshan Neyaz & Areebah Ahmed
+   Editorial Wedding Invitation — Wasim Nazir & Afia Akhtar
    Palette: Burgundy (#7a1226), Deep Wine (#4a0a16), Warm Ivory (#faf4ec),
             Muted Gold (#b9894a), Ink (#2c0810)
    ========================================================================== */
@@ -687,6 +687,12 @@ body {
   align-items: stretch;
 }
 
+.ceremonies-grid.is-single {
+  grid-template-columns: 1fr;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
 .ceremony-sheet {
   display: flex;
   flex-direction: column;
@@ -938,6 +944,13 @@ body {
   background: var(--ivory-paper);
   border: 1px solid var(--rule);
   margin-bottom: 36px;
+}
+
+.itinerary-ledger.is-single {
+  grid-template-columns: 1fr;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .ledger-divider {

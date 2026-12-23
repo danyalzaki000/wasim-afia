@@ -19,12 +19,12 @@
   // --------------------------------------------------------------------------
   if (cfg.pageTitle) document.title = cfg.pageTitle;
 
-  $('cover-mono-left').textContent = couple.monogramLeft || 'Z';
+  $('cover-mono-left').textContent = couple.monogramLeft || 'W';
   $('cover-mono-right').textContent = couple.monogramRight || 'A';
-  $('cover-groom').textContent = couple.coverGroom || 'ZEESHAN NEYAZ';
+  $('cover-groom').textContent = couple.coverGroom || 'WASIM NAZIR';
   $('cover-connector').textContent = couple.coverConnector || 'weds';
-  $('cover-bride').textContent = couple.coverBride || 'AREEBAH AHMED';
-  $('cover-dates').textContent = couple.coverDates || '29.12.2026 & 01.01.2027';
+  $('cover-bride').textContent = couple.coverBride || 'AFIA AKHTAR';
+  $('cover-dates').textContent = couple.coverDates || '08.01.2027';
 
   $('cover-ar-1').textContent = texts.coverArabicLine1 || '';
   $('cover-ar-2').textContent = texts.coverArabicLine2 || '';
@@ -36,7 +36,7 @@
   $('ayah-ar').textContent = texts.ayahArabic || '';
   $('ayah-en').textContent = texts.ayahTranslation ? `“${texts.ayahTranslation}”` : '';
 
-  $('groom-name').textContent = couple.groomName || 'Zeeshan Neyaz';
+  $('groom-name').textContent = couple.groomName || 'Wasim Nazir';
   const groomParentsEl = $('groom-parents');
   if (couple.groomParents) {
     groomParentsEl.textContent = couple.groomParents;
@@ -54,7 +54,7 @@
     phoneWrap.style.display = 'none';
   }
 
-  $('bride-name').textContent = couple.brideName || 'Areebah Ahmed';
+  $('bride-name').textContent = couple.brideName || 'Afia Akhtar';
   const brideParentsEl = $('bride-parents');
   if (couple.brideParents) {
     brideParentsEl.textContent = couple.brideParents;
@@ -65,8 +65,9 @@
   // --------------------------------------------------------------------------
   // 2. Date Formatting & Ceremonies
   // --------------------------------------------------------------------------
-  const nikahDate = new Date(nikah.isoDate || '2026-12-29T15:30:00+05:30');
-  const recDate = new Date(reception.isoDate || '2027-01-01T20:00:00+05:30');
+  const hasReception = reception.enabled !== false && Boolean(reception.venue || reception.isoDate);
+  const nikahDate = new Date(nikah.isoDate || '2027-01-08T15:30:00+05:30');
+  const recDate = hasReception ? new Date(reception.isoDate) : nikahDate;
   const tzOpts = { timeZone: 'Asia/Kolkata' };
 
   const fmtDayNum = (d) => pad2(Number(d.toLocaleDateString('en-US', { ...tzOpts, day: 'numeric' })));
@@ -88,36 +89,55 @@
   $('nikah-map-link').href = nikahMap;
 
   // Reception / Walima
-  $('reception-title').textContent = reception.title || 'Reception';
-  $('reception-subtitle').textContent = reception.subtitle || 'Taam-e-Walima';
-  $('reception-day-num').textContent = fmtDayNum(recDate);
-  $('reception-weekday').textContent = fmtWeekday(recDate);
-  $('reception-month-year').textContent = fmtMonthYear(recDate);
-  const recTimeText = `Dinner · ${fmtTime(recDate)} Onwards`;
-  $('reception-time').textContent = recTimeText;
-  $('reception-venue').textContent = reception.venue || '';
-  $('reception-address').textContent = reception.address || '';
+  if (hasReception) {
+    $('reception-title').textContent = reception.title || 'Reception';
+    $('reception-subtitle').textContent = reception.subtitle || 'Taam-e-Walima';
+    $('reception-day-num').textContent = fmtDayNum(recDate);
+    $('reception-weekday').textContent = fmtWeekday(recDate);
+    $('reception-month-year').textContent = fmtMonthYear(recDate);
+    const recTimeText = `Dinner · ${fmtTime(recDate)} Onwards`;
+    $('reception-time').textContent = recTimeText;
+    $('reception-venue').textContent = reception.venue || '';
+    $('reception-address').textContent = reception.address || '';
 
-  const recMap = reception.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([reception.venue, reception.address].filter(Boolean).join(', '))}`;
-  $('reception-map-link').href = recMap;
+    const recMap = reception.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([reception.venue, reception.address].filter(Boolean).join(', '))}`;
+    $('reception-map-link').href = recMap;
+  } else {
+    const recSheet = $('reception-sheet');
+    if (recSheet) recSheet.style.display = 'none';
+    const ceremoniesGrid = document.querySelector('.ceremonies-grid');
+    if (ceremoniesGrid) ceremoniesGrid.classList.add('is-single');
+  }
 
   // Save the Date Ledger
   $('ledger-nikah-title').textContent = nikah.title || 'Nikah';
   $('ledger-nikah-date').textContent = fmtFullDate(nikahDate);
-  $('ledger-nikah-time').textContent = nikah.timeText || 'After Asr Jamat';
+  $('ledger-nikah-time').textContent = nikah.timeText || 'After Namaz e Ashr';
   $('ledger-nikah-place').textContent = [nikah.venue, nikah.city].filter(Boolean).join(', ');
 
-  $('ledger-rec-title').textContent = reception.title || 'Reception';
-  $('ledger-rec-date').textContent = fmtFullDate(recDate);
-  $('ledger-rec-time').textContent = `${fmtTime(recDate)} Onwards`;
-  $('ledger-rec-place').textContent = [reception.venue, reception.address].filter(Boolean).join(' · ');
+  if (hasReception) {
+    $('ledger-rec-title').textContent = reception.title || 'Reception';
+    $('ledger-rec-date').textContent = fmtFullDate(recDate);
+    $('ledger-rec-time').textContent = `${fmtTime(recDate)} Onwards`;
+    $('ledger-rec-place').textContent = [reception.venue, reception.address].filter(Boolean).join(' · ');
+  } else {
+    const ledgerDivider = $('ledger-divider');
+    const ledgerRecCol = $('ledger-rec-col');
+    if (ledgerDivider) ledgerDivider.style.display = 'none';
+    if (ledgerRecCol) ledgerRecCol.style.display = 'none';
+    const itineraryLedger = document.querySelector('.itinerary-ledger');
+    if (itineraryLedger) itineraryLedger.classList.add('is-single');
+  }
 
   // Countdown & Closing
+  const countdownDate = new Date(texts.countdownTargetIso || nikah.isoDate || '2027-01-08T15:30:00+05:30');
   $('countdown-heading').textContent = texts.countdownHeading || 'Counting Down to the Nikah';
-  $('countdown-sub').textContent = `${fmtFullDate(nikahDate)} · ${nikah.timeText || 'After Asr Jamat'}`;
+  $('countdown-sub').textContent = hasReception
+    ? `${fmtFullDate(countdownDate)} · ${fmtTime(countdownDate)} Onwards`
+    : `${fmtFullDate(countdownDate)} · ${nikah.timeText || 'After Namaz e Ashr'}`;
   $('rsvp-heading').textContent = texts.rsvpHeading || 'RSVP';
   $('rsvp-message').textContent = texts.rsvpMessage || '';
-  $('closing-names').textContent = couple.shortNames || 'Zeeshan & Areebah';
+  $('closing-names').textContent = couple.shortNames || 'Wasim & Afia';
 
   // --------------------------------------------------------------------------
   // 3. Calendar Links (Google Calendar + .ics)
@@ -158,20 +178,22 @@
   }
 
   bindCalendar('nikah-gcal', 'nikah-ics', {
-    title: nikah.calendarTitle || 'Nikah — Zeeshan & Areebah',
+    title: nikah.calendarTitle || 'Nikah — Wasim & Afia',
     start: nikahDate,
     location: [nikah.venue, nikah.city].filter(Boolean).join(', '),
     details: nikah.calendarDetails || '',
-    uid: 'zeeshan-areebah-nikah@local',
+    uid: 'wasim-afia-nikah@local',
   });
 
-  bindCalendar('reception-gcal', 'reception-ics', {
-    title: reception.calendarTitle || 'Walima — Zeeshan & Areebah',
-    start: recDate,
-    location: [reception.venue, reception.address].filter(Boolean).join(', '),
-    details: reception.calendarDetails || '',
-    uid: 'zeeshan-areebah-walima@local',
-  });
+  if (hasReception) {
+    bindCalendar('reception-gcal', 'reception-ics', {
+      title: reception.calendarTitle || 'Walima — Wasim & Afia',
+      start: recDate,
+      location: [reception.venue, reception.address].filter(Boolean).join(', '),
+      details: reception.calendarDetails || '',
+      uid: 'wasim-afia-walima@local',
+    });
+  }
 
   // Dropdown toggles
   document.querySelectorAll('.cal-dropdown').forEach((wrap) => {
@@ -261,10 +283,10 @@
   }
 
   // --------------------------------------------------------------------------
-  // 7. Live Nikah Countdown
+  // 7. Live Countdown
   // --------------------------------------------------------------------------
   function updateCountdown() {
-    const diff = Math.max(0, nikahDate.getTime() - Date.now());
+    const diff = Math.max(0, countdownDate.getTime() - Date.now());
     const days = Math.floor(diff / 86400000);
     const hours = Math.floor((diff % 86400000) / 3600000);
     const mins = Math.floor((diff % 3600000) / 60000);
